@@ -1,0 +1,56 @@
+import logging
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters, CallbackContext, CallbackQueryHandler
+
+# 🔧 Logging
+logging.basicConfig(format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+                    level=logging.INFO)
+
+TOKEN = "8270619598:AAGNmHqlcipyj1hNCd6wT2ix6mQAJvRTf2A"  # <-- यहां अपना BotFather से मिला Token डालें
+
+# 🚀 Start Command
+async def start(update: Update, context: CallbackContext):
+    keyboard = [
+        [InlineKeyboardButton("💬 Chat", callback_data='chat')],
+        [InlineKeyboardButton("ℹ️ About", callback_data='about')]
+    ]
+    reply_markup = InlineKeyboardMarkup(keyboard)
+    await update.message.reply_text(
+        f"👋 Hi {update.effective_user.first_name},\nमैं आपका Telegram Chat Bot हूँ।",
+        reply_markup=reply_markup
+    )
+
+# 📖 About
+async def about(update: Update, context: CallbackContext):
+    await update.message.reply_text("🤖 यह एक Smart Chat Bot है जो आपके साथ मजेदार बातचीत कर सकता है।")
+
+# 💬 Text Chat Handler
+async def chat_response(update: Update, context: CallbackContext):
+    user_message = update.message.text
+    reply = f"आपने कहा: {user_message}\n🤖 मैं भी यही कहूंगा!"
+    await update.message.reply_text(reply)
+
+# 🎯 Inline Button Handler
+async def button_click(update: Update, context: CallbackContext):
+    query = update.callback_query
+    await query.answer()
+    if query.data == 'chat':
+        await query.edit_message_text("✍ कुछ लिखो, मैं जवाब दूँगा।")
+    elif query.data == 'about':
+        await query.edit_message_text("🤖 यह बॉट Python + Telegram API पर बना है।")
+
+# 🔧 Main Function
+async def main():
+    app = ApplicationBuilder().token(TOKEN).build()
+
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("about", about))
+    app.add_handler(CallbackQueryHandler(button_click))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, chat_response))
+
+    print("✅ Bot is running...")
+    await app.run_polling()
+
+if __name__ == '__main__':
+    import asyncio
+    asyncio.run(main())
